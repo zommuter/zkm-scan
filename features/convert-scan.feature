@@ -26,7 +26,7 @@ Feature: OCR scanned documents into the knowledge store
     Then a scans/ markdown is created for the attachment
     And the CAS sidecar lists both the "eml" and "scan" producers
 
-  Scenario: Text PDF is left for zkm-pdf (roadmap id:6913, after implementation)
+  Scenario: Text PDF is left for zkm-pdf
     Given a PDF with a real text layer in scan.source_dir
     When I run "zkm convert scan"
     Then no scans/ markdown is created for it
@@ -37,7 +37,21 @@ Feature: OCR scanned documents into the knowledge store
     Given a previous successful "zkm convert scan" run
     When I run "zkm convert scan" again with unchanged config
     Then no new markdown files are created
-    And no OCR work is re-done for previously skipped blank pages (roadmap id:8810)
+    And no OCR work is re-done for previously skipped blank pages
+
+  Scenario: Lowering min_text_chars re-considers a previously skipped document
+    Given a document whose OCR output was below min_text_chars and is in the skip ledger
+    When I lower scan.min_text_chars in zkm-config.yaml and run "zkm convert scan"
+    Then that document IS re-OCR'd and a scans/ markdown is created for it
+    And the skip ledger entry is no longer treated as a match (its threshold differs)
+
+  Scenario: Emitted frontmatter keys are conformant (roadmap id:1686)
+    Given a scanned letter has been imported
+    When I inspect the frontmatter of its scans/ markdown
+    Then it carries scan_ocr_chars and scan_ocr_confidence, not bare ocr_chars
+    And "zkm test scan" reports no warning naming a key this plugin owns
+    But a warning naming the cross-plugin key "original" is EXPECTED until core
+      registers it (zkm-calendar id:f421) — see REVIEW_ME.md id:f416 for "pages"
 
   Scenario: Missing language pack fails with a clear message (roadmap id:5c02)
     Given zkm-config.yaml sets scan.lang to "deu+eng" and the deu pack is not installed

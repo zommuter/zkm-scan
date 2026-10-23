@@ -13,3 +13,16 @@ Max ~10 open boxes; the reviewer prunes resolved ones each review turn.
   into existing scan stores — same migration posture as 874c, which shipped as [ROUTINE].
   — **human 2026-07-11 (relay human): DECIDED rename in plugin `ocr_chars`→`scan_ocr_chars`
   per id:874c precedent; impl stays open executor work.**
+- [ ] id:f416 — `pages` warns under core conformance on EVERY PDF-sourced scan md, and
+  it is NOT in the id:f421 sweep's key list. Measured here 2026-10-23: a PDF-sourced md
+  produces three `validate_frontmatter` warns — `ocr_chars` (this repo's, fixed by
+  id:1686), `original` (known, awaiting core registration) and **`pages`** (new).
+  `pages` has the SAME shape as `original`: zkm-pdf emits it too, with uniform meaning
+  (total page count of the source document), so the owner's field doctrine points at
+  **register core-owned**, not namespace. **Confirm** that reading, because the
+  alternative is not symmetric: namespacing would give one concept two spellings
+  (`pdf_pages` / `scan_pages`) and make "how many pages was this document" unqueryable
+  across the store. Nothing is being changed in zkm-scan on this — it is routed to
+  zkm-calendar (f421 lead) via the cross-repo inbox as `routed:f416`, because a single
+  plugin cannot register a core key and must not rename ahead of the registration.
+  <!-- id:f416 -->
