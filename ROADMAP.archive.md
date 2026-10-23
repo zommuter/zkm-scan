@@ -143,3 +143,5 @@
     longer a meeting and no longer HARD: only the single-repo ADOPTION (swapping zkm-scan's local
     `config.get` for the shared resolver) remains, which is one Sonnet session. Subsumes zkm-pdf
     id:9475. See `dotclaude-skills/docs/meeting-notes/2026-06-18-1219-cross-gated-hard-triage.md`.
+
+- [x] [INPUT — meeting] The `original` frontmatter key cross-plugin registry ruling — RESOLVED 2026-07-14 (no meeting needed; decided by the cfd1/f421 D2/D3 field doctrine): `original` is a cross-plugin scalar with UNIFORM meaning (store-relative path to the preserved original source; 4 emitters zkm-pdf/eml/photo/scan) → REGISTER CORE-OWNED (like sha256/subject/project), NOT namespaced. Work FOLDED into the f421 cross-plugin sweep (zkm-calendar). Split from id:1686 (2026-07-14). <!-- id:df3e -->
