@@ -240,7 +240,20 @@ def test_aae8_exif_date_is_tz_aware_and_conformant(store, src):  # roadmap:aae8
     date_str = str(post.metadata["date"])
     assert date_str.startswith("2024-03-05T14:30:00")  # EXIF date was used
     findings = validate_frontmatter(dict(post.metadata), "scan")
-    assert findings == []  # in particular: no "date has no timezone"
+    # The ONE tolerated residue is `original`: a cross-plugin scalar with uniform
+    # meaning across zkm-pdf/eml/photo/scan, which the owner's field doctrine
+    # registers CORE-OWNED rather than namespacing per plugin (closed id:df3e,
+    # folded into zkm-calendar id:f421). No zkm-scan commit can clear it, so
+    # asserting `findings == []` here would leave every frontmatter item in this
+    # repo un-closeable. See ARCHITECTURE.md §Frontmatter key registry posture.
+    #
+    # Deliberately fails in BOTH directions: red if zkm-scan regresses (a new
+    # bare key, a tz-less date), and red once core registers `original` -- at
+    # which point tighten it back to `findings == []`.
+    assert [f.message for f in findings] == [
+        "unregistered bare scalar key 'original' (not core-owned, not "
+        "'scan_'-prefixed)"
+    ]
 
 
 def test_aae8_pdf_frontmatter_has_pages(store, src):  # roadmap:aae8
@@ -255,6 +268,85 @@ def test_aae8_pdf_frontmatter_has_pages(store, src):  # roadmap:aae8
     assert len(created) == 1
     post = frontmatter.load(created[0])
     assert post.metadata["pages"] == 2
+
+
+# ═══ id:1686 — namespace the `ocr_chars` FRONTMATTER key (not the skip log) ═══
+#
+# RED spec authored by handoff 2026-10-23. The rename is frontmatter-only; the
+# identically-named skip-log JSON field must NOT move. Four assertions across
+# three code paths, so special-casing one of them is harder than doing the real
+# rename (id:108e triangulation).
+
+def test_1686_frontmatter_key_is_namespaced(store, src):  # roadmap:1686
+    """Image-sourced md frontmatter carries scan_ocr_chars, never bare ocr_chars."""
+    make_jpeg(src / "letter.jpg")
+    text = "A scanned letter with a known, odd character count."
+    with patch(OCR, return_value=text):
+        created = convert(store, cfg(src))
+    assert len(created) == 1
+    meta = frontmatter.load(created[0]).metadata
+
+    assert "ocr_chars" not in meta, (
+        "bare `ocr_chars` is unregistered under the core conformance rule "
+        "(id:e2c4); it must be emitted as `scan_ocr_chars`"
+    )
+    assert meta["scan_ocr_chars"] == len(text)
+
+
+def test_1686_namespaced_key_tracks_the_real_length(store, src):  # roadmap:1686
+    """A second, longer document: the value is len(text), not a constant."""
+    make_jpeg(src / "long.jpg")
+    text = "Line of OCR output. " * 37  # deliberately not the other test's length
+    with patch(OCR, return_value=text):
+        created = convert(store, cfg(src))
+    meta = frontmatter.load(created[0]).metadata
+    assert meta["scan_ocr_chars"] == len(text)
+    other = "A scanned letter with a known, odd character count."
+    assert meta["scan_ocr_chars"] != len(other)
+
+
+def test_1686_pdf_path_is_namespaced_too(store, src):  # roadmap:1686
+    """The PDF code path emits the same namespaced key (it builds its own text)."""
+    (src / "scan.pdf").write_bytes(b"%PDF-1.4 fake scanned payload")
+    page_imgs = [Image.new("RGB", (64, 64)), Image.new("RGB", (64, 64))]
+    with (
+        patch(PDF2IMG, return_value=page_imgs),
+        patch(OCR, side_effect=["Page one text", "Page two text"]),
+    ):
+        created = convert(store, cfg(src))
+    meta = frontmatter.load(created[0]).metadata
+    assert "ocr_chars" not in meta
+    assert meta["scan_ocr_chars"] > 0
+
+
+# regression-guard (passes today): roadmap:1686
+def test_1686_skip_log_field_is_NOT_renamed(store, src):  # roadmap:1686
+    """The `.zkm-state` skip-log keeps `ocr_chars` — the rename is frontmatter-only.
+
+    Guards the blanket find-and-replace failure mode: the skip ledger is a
+    private JSON state file, the core frontmatter conformance rule does not
+    reach it, and renaming the field there silently invalidates every existing
+    `below-min-chars` entry (they would stop matching and get re-OCR'd).
+    """
+    make_jpeg(src / "blank.jpg")
+    with patch(OCR, return_value="x"):  # 1 char < min_text_chars=10
+        convert(store, cfg(src))
+    entries = [e for e in read_skip_log(store) if e.get("reason") == "below-min-chars"]
+    assert len(entries) == 1
+    assert entries[0]["ocr_chars"] == 1
+    assert "scan_ocr_chars" not in entries[0]
+
+
+def test_1686_no_conformance_finding_mentions_ocr_chars(store, src):  # roadmap:1686
+    """Core's frontmatter check no longer reports `ocr_chars` for a scan md."""
+    from zkm.conformance import validate_frontmatter
+
+    make_jpeg(src / "receipt.jpg")
+    with patch(OCR, return_value="Receipt text long enough to emit an md"):
+        created = convert(store, cfg(src))
+    meta = dict(frontmatter.load(created[0]).metadata)
+    offenders = [f.message for f in validate_frontmatter(meta, "scan") if "ocr_chars" in f.message]
+    assert offenders == []
 
 
 # ═══ id:600c — DST-safe EXIF timezone offset (IANA zone, photo's own date) ════

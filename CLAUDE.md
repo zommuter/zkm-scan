@@ -21,6 +21,33 @@ uv run pytest -k 6913    # one roadmap item's done-check (see ROADMAP.md)
 uv run ruff check src tests convert.py   # lint (line-length 100, py311)
 ```
 
+### `uv run` does NOT work in a relay worktree -- use the venv directly
+
+`[tool.uv.sources] zkm = { path = "../..", editable = true }` is a path RELATIVE to
+the repo root, so it only resolves when the checkout sits at
+`~/src/zkm/plugins/zkm-scan`. In a relay worktree (`~/.cache/relay/worktrees/...`)
+`../..` points at the worktree parent directory, and every `uv sync` / `uv run`
+fails before collecting a single test:
+
+```
+error: Failed to generate package metadata for `zkm==... @ editable+../../`
+  Caused by: <HOME>/.cache/relay/worktrees does not appear to be a Python project
+```
+
+This is NOT a broken environment and NOT a reason to hand the item back. Run the
+suite with the main checkout's already-synced venv, pointed at the worktree's own
+sources (the `PYTHONPATH` prefix wins over the editable install of `zkm_scan`, so
+the code under test is the worktree's):
+
+```bash
+PYTHONPATH="$PWD/src:$PWD/tests" \
+  ~/src/zkm/plugins/zkm-scan/.venv/bin/python -m pytest -q -p no:cacheprovider
+```
+
+`-p no:cacheprovider` keeps `.pytest_cache` out of the worktree diff. Do NOT edit
+`pyproject.toml` to an absolute path to make `uv run` work -- that path is wrong in
+the main checkout and breaks every other consumer.
+
 State-modifying manual runs against a real store go through core:
 `zkm convert scan` (subject to core's dirty-tree guard — set
 `ZKM_BYPASS_DIRTY_CHECK=1` for dev runs, and note the concurrent-run guard
@@ -68,19 +95,24 @@ the merged dict. Keys are bare snake_case (`source_dir`, `lang`,
 reintroduce them. Defaults live both in `plugin.yaml` (documentation/validation)
 and as `config.get(..., default)` fallbacks in `convert()` — keep them in sync.
 
-## Behavioral contract (v0.3.0)
+## Behavioral contract
 
 - Two input paths: (1) owned `inbox/` symlinks — CAS sidecar must list a known
   upstream producer (`eml`, `photo`, `scan`), else no-op (plugin-spec
   no-op-on-unowned rule); (2) optional `source_dir` walk → CAS object under
   `originals/scans/` + `inbox/scans/` symlink.
 - Output: `scans/YYYY/MM/<date>_<slug>.md`, frontmatter per core schema
-  (`zkm.conformance.FRONTMATTER_REQUIRED`) plus `original`, `ocr_chars`.
+  (`zkm.conformance.FRONTMATTER_REQUIRED`) plus `original`, `ocr_chars`,
+  `scan_ocr_confidence`, and `pages` for PDF-sourced docs. The non-core keys are
+  under a namespacing regime — see ARCHITECTURE.md §Frontmatter key registry
+  posture before adding or renaming one.
 - Date precedence: EXIF `DateTimeOriginal` (JPEG/TIFF) → file mtime.
 - Dedup: SHA-256 of the source file vs `sha256:` frontmatter of existing
   `scans/**/*.md`. Re-runs emit nothing for known content.
-- Below `min_text_chars` OCR output → silently skipped (no md). NOTE: skipped
-  files are re-OCR'd on every run in v0.3.0 — fix is roadmap id:8810.
+- Below `min_text_chars` OCR output → no md, and the sha is appended to
+  `<store>/.zkm-state/zkm-scan-skipped.jsonl` with `reason: "below-min-chars"`
+  and the threshold it was judged against, so a re-run does not re-OCR it. A
+  CHANGED `min_text_chars` invalidates the entry and the file is re-OCR'd.
 - `progress(current, total, message)` callback may raise to cancel
   (core's PluginInterrupt); partial results before the raise are kept.
 
@@ -102,7 +134,7 @@ every `pyproject.toml` version change is tagged `vX.Y.Z` in the same commit.
 Keep `PLUGIN_VERSION` in `src/zkm_scan/convert.py` and `version:` in BOTH
 plugin.yaml copies equal to the pyproject version.
 
-## Relay contract <!-- relay-executor contract v6 -->
+## Relay contract <!-- relay-executor contract v26 -->
 
 This repo is managed by a reviewer/executor relay. Load `/relay executor` before
 working on any item, then follow its rules exactly.

@@ -17,14 +17,12 @@ and today it lives entirely in zkm-pdf.**
   read anything"), not a routing decision. The defaults differ on purpose —
   100 chars ≈ "has a real text layer", 10 chars ≈ "OCR found more than noise".
 
-### Known asymmetry (v0.3.0) — being fixed via ROADMAP
+### How zkm-scan reciprocates it
 
-zkm-scan does NOT reciprocate the contract: it OCRs **every** owned inbox PDF,
-including ones with a perfectly good text layer. Consequence: a text PDF
-attached to a mail is ingested twice — pypdf-extracted under `pdfs/` by zkm-pdf
-AND OCR'd under `scans/` by zkm-scan (worse text, duplicate search hits).
-
-Chosen fix (roadmap id:6913, judgment call logged in REVIEW_ME.md):
+Originally zkm-scan OCR'd **every** owned inbox PDF, including ones with a good
+text layer, so a text PDF attached to a mail was ingested twice — pypdf-extracted
+under `pdfs/` by zkm-pdf AND OCR'd under `scans/` by zkm-scan (worse text,
+duplicate search hits). The two-stage skip that fixed it is the contract now:
 
 1. Skip a PDF whose CAS sidecar already lists a `pdf` producer (zkm-pdf has
    demonstrably claimed it — cheapest, zero-dep signal).
@@ -36,13 +34,18 @@ Chosen fix (roadmap id:6913, judgment call logged in REVIEW_ME.md):
    worse than extraction, and silently producing the worse version would mask
    the missing plugin.
 
+The counting semantics are NOT re-implemented here: `_probe_pdf_text` mirrors
+`zkm.pdftext.probe` and the threshold comes from `zkm.pdftext.resolve_threshold`,
+so the shared core helper is the single source of truth and a local
+`pdf_text_threshold` key stays honoured as an override.
+
 Rejected alternatives:
 - *Consume zkm-pdf's skip log as an allowlist* (only OCR what zkm-pdf
   explicitly skipped): breaks single-plugin installs and `source_dir` imports
   that never pass through zkm-pdf.
-- *Shared core helper deciding routing for both plugins*: right end-state, but
-  cross-repo; tracked separately as roadmap id:02bd [HARD] (single source of
-  truth for the threshold + probe in zkm core, both plugins consuming it).
+- *Keep an independent char-counting probe in each plugin*: two definitions of
+  "has a text layer" drift, and the drift is invisible (both plugins skip, or
+  both claim, the same file).
 
 ## Why a plugin of its own (vs OCR inside zkm-pdf)
 
@@ -71,23 +74,63 @@ deciding factor.
   because a scanned letter is one retrieval unit; pages are preserved as
   `<!-- page N -->` markers in the body (page numbers keep their original
   index even when blank pages in between produce no text).
-- Frontmatter: core required set + `original` (CAS-relative path) + `ocr_chars`.
-  The body starts with a relative `[original PDF|image](...)` link so the md
-  remains useful standalone.
+- Frontmatter: core required set + `original` (store-relative path to the
+  preserved source) + `ocr_chars` + `scan_ocr_confidence`, plus `pages` for
+  PDF-sourced docs. The body starts with a relative `[original PDF|image](...)`
+  link so the md remains useful standalone.
 - Date precedence EXIF `DateTimeOriginal` → mtime: scan date of a photographed
   receipt is closer to the document's real date than the file's copy-time.
   Rejected: OCR-extracted document dates (Phase-2 NER territory, not a
   converter's job).
 
+## Frontmatter key registry posture
+
+Core's `zkm.conformance.validate_frontmatter` carries a **warn-level** rule: a
+bare scalar frontmatter key (str/int/float/bool; lists and dicts are exempt) is
+conformant only if it is in core's `CORE_OWNED_SCALARS` registry or namespaced
+`<plugin>_<key>` — here `scan_`. Warn-level, never fail, so existing stores keep
+validating; but a plugin is expected to be clean.
+
+The rule forces a per-key judgment, and the owner's flat-namespacing ruling
+(2026-06-13) decides it one of two ways:
+
+- **A key whose meaning is private to this plugin gets the `scan_` prefix.**
+  That is why `ocr_confidence` became `scan_ocr_confidence`: nothing outside
+  zkm-scan has an opinion on tesseract's mean word confidence.
+- **A key whose meaning is UNIFORM across several plugins gets registered
+  core-owned instead**, like `sha256` and `subject`. Namespacing such a key per
+  plugin would give the same concept four spellings and make a cross-store query
+  impossible. `original` (store-relative path to the preserved source artifact,
+  emitted by zkm-pdf / zkm-eml / zkm-photo / zkm-scan) is this case.
+
+The cost of the second branch is that it is **cross-repo**: a single plugin
+cannot register a key in core, and the emitters must not rename ahead of the
+registration or they fragment the key they are trying to unify. So a
+uniform-meaning key stays bare and warning here until core registers it, and the
+warning is accepted deliberately rather than silenced — see ROADMAP.md /
+REVIEW_ME.md for which keys are in that state. Rejected: namespacing a
+cross-plugin key as `scan_original` to clear the warning locally (clears the
+warning, destroys the shared meaning), and dropping the key (the body link alone
+cannot be queried).
+
 ## Dedup & idempotency
 
 SHA-256 of source bytes, compared against `sha256:` frontmatter harvested from
 `scans/**/*.md` at startup. The md tree itself is the ledger — no extra state
-file to drift (DB-pivot rejected store-wide; see core docs). Two costs accepted:
-startup scan is O(corpus), and *skipped* (below-threshold) files have no md, so
-they are re-OCR'd every run — that one is real pain (OCR is expensive) and is
-fixed by a `.zkm-state/zkm-scan-skipped.jsonl` ledger (roadmap id:8810),
-mirroring zkm-pdf's existing pattern rather than inventing a new format.
+file to drift (DB-pivot rejected store-wide; see core docs). One cost accepted:
+the startup scan is O(corpus).
+
+A *skipped* file has no md, so the md tree alone cannot remember it and OCR (the
+expensive step) would repeat every run. The second ledger
+`<store>/.zkm-state/zkm-scan-skipped.jsonl` carries exactly that memory, one JSON
+object per line (`{"path", "sha256", "reason", ...reason-specific fields}`),
+deliberately mirroring zkm-pdf's `zkm-pdf-skipped.jsonl` rather than inventing a
+format. A `below-min-chars` entry records the `threshold` it was judged against,
+so raising or lowering `min_text_chars` invalidates it and the file is re-OCR'd
+instead of being silently excluded forever by a decision taken under the old
+threshold. Rejected: keying the ledger on path (a moved or re-attached file
+re-OCRs; sha256 is the identity the dedup already uses) and keying it on sha
+alone without the threshold (an un-invalidatable skip).
 
 ## Packaging: src layout + shim (SB5)
 

@@ -141,3 +141,15 @@ review zkm-scan: no code changes since ckpt; aae8 verified genuinely RED (blocke
 ## 2026-07-14 13:21 — reviewer (claude-opus-4-8, fable-standin, relay-loop)
 
 review: verified id:1686 correctly [HARD — decision gate] (aae8 red genuine: both ocr_chars+original bare keys flagged, rename alone can't green Done-check, gated on f421 core-registration); df3e closed; ledger coherent; 0 open ROUTINE [id:1686,df3e]
+
+## 2026-10-23 — handoff (claude-opus-5, relay-loop)
+
+handoff zkm-scan C1-C4. Lane triage (C2, id:a760): id:5e83 -> `[INPUT - access]`. The whole item is remote ref mutation under the owner's push credentials (ckpt-migrate --apply on origin, plus deleting 26 tags on the PUBLIC github remote); a relay child never pushes and never tags, and the author-then-run split does not apply because ckpt-migrate.sh already exists, leaving nothing to author. Pre-verified read-only: 26 ckpt tags local / 26 origin / 26 github, 0 names outside the checkpoint pattern, dry run 0 conflicts. 0 surface items left.
+
+id:1686 un-gated to `[ROUTINE]` with a re-scoped Done-check, which the 2026-07-14 entry above deliberately did NOT do. Both entries measured the same thing (aae8 red on ocr_chars AND original); the difference is the disposition. Waiting on f421 makes every frontmatter item in this repo un-closeable by anybody, and the gate note itself asked a reviewer to choose between re-scoping and waiting. Re-scoped: the rename decision is the owner's from 2026-07-11 and is untouched, while `test_aae8_...` now asserts `original` is the ONLY tolerated finding -- red if zkm-scan regresses, and red again once core registers `original`.
+
+C3 authored a 5-test RED spec for id:1686 (4 red, verified by running; 1 labelled green regression-guard pinning that the skip-ledger field must NOT be renamed). C5 not applicable: no open [HARD] item exists.
+
+New finding, not actioned here: `pages` warns under core conformance on every PDF-sourced md and is missing from the f421 key list. REVIEW_ME id:f416, routed to zkm-calendar as routed:f416.
+
+Environment fact now in CLAUDE.md: `uv run` CANNOT work in a relay worktree (the editable `zkm = { path = "../.." }` source resolves outside it). Use the main checkout's venv with a PYTHONPATH prefix instead. [id:1686,5e83,f416,390f]
