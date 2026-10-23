@@ -153,3 +153,7 @@ C3 authored a 5-test RED spec for id:1686 (4 red, verified by running; 1 labelle
 New finding, not actioned here: `pages` warns under core conformance on every PDF-sourced md and is missing from the f421 key list. REVIEW_ME id:f416, routed to zkm-calendar as routed:f416.
 
 Environment fact now in CLAUDE.md: `uv run` CANNOT work in a relay worktree (the editable `zkm = { path = "../.." }` source resolves outside it). Use the main checkout's venv with a PYTHONPATH prefix instead. [id:1686,5e83,f416,390f]
+
+## 2026-10-23 17:53 -- handoff (claude-opus-5, fable-standin, relay-loop)
+
+handoff zkm-scan C1-C4: id:5e83 laned [INPUT - access] (0 surface left), id:1686 un-gated to [ROUTINE] with an in-repo-achievable done-check + a 5-test RED spec, contract pointer v6->v26, `uv run`-in-worktree gotcha documented, REVIEW_ME id:f416 (`pages` conformance warn) routed to zkm-calendar [id:1686,5e83,f416,390f]
