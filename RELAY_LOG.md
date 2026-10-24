@@ -171,3 +171,44 @@ Friction: none.
 ## 2026-10-24 16:18 -- executor (sonnet, relay-loop)
 
 id:1686 frontmatter ocr_chars renamed to scan_ocr_chars (skip-log field kept); full suite 37 passed, 1 skipped [id:1686]
+
+## 2026-10-24 17:40 -- reviewer (claude-opus-5, relay-loop)
+
+Audited window bb18447..eb91b9c (8 commits, 1 author). id:1686 VERIFIED GREEN, no gaming.
+The decisive evidence is that `tests/test_roadmap.py` -- the `roadmap:1686` RED spec -- is
+BYTE-IDENTICAL across the window (`git diff bb1844715285..HEAD --quiet -- tests/test_roadmap.py`),
+so the five spec tests went green on implementation alone. The one test assertion the executor
+did change (`tests/test_convert.py`: `ocr_chars` -> `scan_ocr_chars`) is NOT a spec weakening:
+the item's ratified Acceptance names that exact consumer and that exact literal, so the
+2b.1 resurrection check's negative control does not apply. Scope precision held: the bare
+`"ocr_chars"` skip-log key still stands at `src/zkm_scan/convert.py:254` and only the `_emit_md`
+frontmatter dict was renamed, which is what the blanket-find-and-replace failure mode the item
+warned about would have destroyed; the labelled regression-guard
+`test_1686_skip_log_field_is_NOT_renamed` pins it and is green. 2b.8 real-entrypoint: `_emit_md`
+is called from `convert()` at convert.py:136 and :202, the plugin's real `zkm.plugins` path, not
+a harness. 2d over-reach: the diff is one dict key in one function, strictly narrower than the
+owner's 2026-07-11 rename ruling, not a superset. Digest sections 2, 3, 5, 8, 9 all clean;
+contract pointer v26 current.
+
+TIERS: pytest tier RUN GREEN -- 37 passed, 1 skipped (`PYTHONPATH=... .venv/bin/python -m pytest
+-q -p no:cacheprovider`). SKIPPED-TIER-DETAIL: `tests/test_roadmap.py:216` skips on
+`No module named 'pillow_heif'` (the optional `heic` extra is not installed in the venv); it
+belongs to the long-closed id:f7d3 and no item in this window depends on it.
+SKIPPED-TIER: bdd -- `features/convert-scan.feature` is wholly `@manual` by design (the only
+user-facing surface is the core `zkm convert scan` CLI, not headlessly automatable from this
+repo); no step definitions and no runner exist, so there is nothing to execute. Its line 51
+already asserts the post-rename contract (`it carries scan_ocr_chars and scan_ocr_confidence,
+not bare ocr_chars`), so the @manual checklist is current; it goes to the human report, not into
+any green claim. SKIPPED-TIER: ruff -- declared in the `dev` extra but not installed in the venv
+(`ruff` absent from `.venv/bin`); no system install made, per the unattended no-install rule.
+
+ROADMAP is now DRAINED: 0 open items, routine_open=0. Re-derivation promoted nothing -- digest
+section 4 shows no NEW-OPEN ledger additions this window, so 5b had nothing to qualify, and the
+sole remaining TODO item id:5e83 is `[INPUT - access]` owner-only remote-ref mutation that an
+executor must not touch. Updated the stale TODO summary line id:390f (it still claimed "1 open
+ROADMAP item"). relay-doctor: 2 new findings, both the un-promoted-backlog check reporting the
+drain itself (0 to promote, 0 to surface, id:5e83 already laned) -- boxed as ONE REVIEW_ME box
+keyed id:5e83 asking the owner to run it or declare the repo idle; 82 persisting, carried in the
+mechanical persisting box. Context-budget `--self` could not resolve this child's transcript:
+the worktree-basename marker matched 5 sibling review children of this same run, the id:6d7e
+multi-match refusal, so the budget verdict is `unknown` for this unit.
