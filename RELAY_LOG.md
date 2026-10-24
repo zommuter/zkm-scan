@@ -161,3 +161,9 @@ handoff zkm-scan C1-C4: id:5e83 laned [INPUT - access] (0 surface left), id:1686
 ## 2026-10-24 15:30 -- reviewer (claude-opus-5, fable-standin, relay-loop)
 
 review zkm-scan: un-gated id:1686 to [ROUTINE] -- the 2026-10-23 decision-gate handback was a RED-spec fixture defect (740 vs stripped 739), fixed the fixture, verified both directions (4 red without impl, all 5 + aae8 green with the one-line _emit_md rename); gaming-scan clean, aae8 assertion relaxation examined and judged a legitimate re-scope against zkm-calendar f421; pytest 32p/5 expected-red/1s, bdd+lint tiers skipped; routine_open=1 [id:1686,390f]
+
+## 2026-10-24 -- executor (sonnet)
+
+Worked id:1686 -- renamed frontmatter key ocr_chars -> scan_ocr_chars in _emit_md only (skip-log field untouched); updated test_convert.py, ARCHITECTURE.md, CLAUDE.md. Full suite 37 passed, 1 skipped.
+refactor: none needed -- one-key rename.
+Friction: none.

@@ -279,7 +279,7 @@ def _emit_md(
         "tags": [],
         "sha256": sha,
         "original": original_rel,
-        "ocr_chars": len(text),
+        "scan_ocr_chars": len(text),
     }
 
     # id:aae8 — pages field for PDF-sourced docs

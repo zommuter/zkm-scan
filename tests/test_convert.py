@@ -52,7 +52,7 @@ def test_convert_creates_md_with_correct_frontmatter(store, src):
     assert post.metadata["tags"] == []
     assert isinstance(post.metadata["sha256"], str) and len(post.metadata["sha256"]) == 64
     assert post.metadata["original"].startswith("originals/scans/_objects/")
-    assert post.metadata["ocr_chars"] > 0
+    assert post.metadata["scan_ocr_chars"] > 0
     assert "[original image](" in post.content
     assert "Invoice total 42 EUR" in post.content
 
