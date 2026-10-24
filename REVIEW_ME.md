@@ -16,3 +16,5 @@ Max ~10 open boxes; the reviewer prunes resolved ones each review turn.
   zkm-calendar (f421 lead) via the cross-repo inbox as `routed:f416`, because a single
   plugin cannot register a core key and must not rename ahead of the registration.
   <!-- id:f416 -->
+
+- [ ] **77 persisting relay-doctor findings present (not re-boxed); revisit when convenient** -- updated 2026-10-24; ids: id:ddb9, id:95b7, id:2b9b, id:0eb9, id:4cb1, id:8f5b, id:9582, id:a641, id:5d99, id:04ec, id:0d9d, id:2b4b, id:ba95, id:8a76, id:678e; 62 without an id; see them in full: `~/.claude/skills/relay/scripts/relay-doctor.sh "$(pwd)"` (review.md 4b, owner-ratified 2026-10-08, decision 33) <!-- relay-doctor-persisting -->
