@@ -75,7 +75,7 @@ deciding factor.
   `<!-- page N -->` markers in the body (page numbers keep their original
   index even when blank pages in between produce no text).
 - Frontmatter: core required set + `original` (store-relative path to the
-  preserved source) + `ocr_chars` + `scan_ocr_confidence`, plus `pages` for
+  preserved source) + `scan_ocr_chars` + `scan_ocr_confidence`, plus `pages` for
   PDF-sourced docs. The body starts with a relative `[original PDF|image](...)`
   link so the md remains useful standalone.
 - Date precedence EXIF `DateTimeOriginal` → mtime: scan date of a photographed

@@ -102,7 +102,7 @@ and as `config.get(..., default)` fallbacks in `convert()` — keep them in sync
   no-op-on-unowned rule); (2) optional `source_dir` walk → CAS object under
   `originals/scans/` + `inbox/scans/` symlink.
 - Output: `scans/YYYY/MM/<date>_<slug>.md`, frontmatter per core schema
-  (`zkm.conformance.FRONTMATTER_REQUIRED`) plus `original`, `ocr_chars`,
+  (`zkm.conformance.FRONTMATTER_REQUIRED`) plus `original`, `scan_ocr_chars`,
   `scan_ocr_confidence`, and `pages` for PDF-sourced docs. The non-core keys are
   under a namespacing regime — see ARCHITECTURE.md §Frontmatter key registry
   posture before adding or renaming one.
