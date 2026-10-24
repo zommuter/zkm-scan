@@ -296,7 +296,14 @@ def test_1686_frontmatter_key_is_namespaced(store, src):  # roadmap:1686
 def test_1686_namespaced_key_tracks_the_real_length(store, src):  # roadmap:1686
     """A second, longer document: the value is len(text), not a constant."""
     make_jpeg(src / "long.jpg")
-    text = "Line of OCR output. " * 37  # deliberately not the other test's length
+    # 739 chars, deliberately not the other test's length. NO trailing whitespace,
+    # on purpose: `_ocr_image` returns `image_to_string(...).strip()`, so a fixture
+    # ending in a space makes the exact-equality assertion below unsatisfiable by
+    # any correct implementation. The handoff's original `"Line of OCR output. " * 37`
+    # asserted 740 against a stripped 739 and was handed back as un-doable (run
+    # relay-20261023-150149-13504); fixture corrected by review 2026-10-24, with the
+    # assertion logic deliberately left unchanged.
+    text = " ".join(["Line of OCR output."] * 37)
     with patch(OCR, return_value=text):
         created = convert(store, cfg(src))
     meta = frontmatter.load(created[0]).metadata
