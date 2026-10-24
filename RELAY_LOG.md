@@ -167,3 +167,7 @@ review zkm-scan: un-gated id:1686 to [ROUTINE] -- the 2026-10-23 decision-gate h
 Worked id:1686 -- renamed frontmatter key ocr_chars -> scan_ocr_chars in _emit_md only (skip-log field untouched); updated test_convert.py, ARCHITECTURE.md, CLAUDE.md. Full suite 37 passed, 1 skipped.
 refactor: none needed -- one-key rename.
 Friction: none.
+
+## 2026-10-24 16:18 -- executor (sonnet, relay-loop)
+
+id:1686 frontmatter ocr_chars renamed to scan_ocr_chars (skip-log field kept); full suite 37 passed, 1 skipped [id:1686]
