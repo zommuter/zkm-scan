@@ -7,6 +7,10 @@
      (per-close tags are unrecoverable). Design: dotclaude-skills
      docs/meeting-notes/2026-07-17-1541-semver-trigger-and-fleet-changelog.md (D2/D4). -->
 
+## v0.4.1 -- 2026-10-24
+
+- review zkm-scan: id:1686 VERIFIED GREEN by implementation alone (roadmap:1686 RED spec byte-identical across the window; skip-log key preserved at convert.py:254), gaming-scan clean, no over-reach; pytest tier 37p/1s, bdd tier wholly @manual (no runner), ruff absent from venv; ROADMAP DRAINED routine_open=0, TODO summary id:390f refreshed, 1 new REVIEW_ME box (id:5e83 owner-only) [id:1686,390f,5e83] (id:1686,390f,5e83)
+
 ## v0.4.0 -- 2026-10-24
 
 - id:1686 frontmatter ocr_chars renamed to scan_ocr_chars (skip-log field kept); full suite 37 passed, 1 skipped (id:1686)
