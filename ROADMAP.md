@@ -17,7 +17,7 @@ PYTHONPATH="$PWD/src:$PWD/tests" \
 
 ## Items
 
-- [ ] [ROUTINE] **Re-mint the colliding item token (formerly `f7d3`) as `id:9ed738`** <!-- id:2e8ccb -->
+- [x] [ROUTINE] **Re-mint the colliding item token (formerly `f7d3`) as `id:9ed738`** <!-- id:2e8ccb -->
   - **Why**: dotclaude-skills minted the same 4-hex token for a different item and
     keeps it (33 references there vs 16 here), per its ratified D27-D29. Background,
     the full occurrence inventory and the append-only carve-out:
