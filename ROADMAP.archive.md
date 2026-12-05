@@ -86,6 +86,12 @@
   - **Done-check**: `uv run pytest tests/test_roadmap.py -k 9ed738`
   - **Context**: extension sets `_IMAGE_EXTS`/`_SCAN_EXTS`; ledger helper from
     6913/8810.
+  - **Provenance**: this item was formerly keyed `f7d3`, re-minted to `id:9ed738`
+    on 2026-12-05 by id:2e8ccb after a cross-repo collision with a different
+    dotclaude-skills item (ratified dotclaude-skills
+    `docs/meeting-notes/2026-10-08-1515-decision-brief-backlog.md` D27-D29:
+    costlier side keeps, re-mints use the 6-hex width, the re-minted item records
+    its old token). Detail: `docs/ledger-notes/2e8ccb.md`.
 - [x] Frontmatter conformance: tz-aware EXIF dates + pages for PDFs [ROUTINE] <!-- id:aae8 -->
   - **Acceptance**: (1) The EXIF date path produces a tz-aware ISO 8601 string —
     EXIF `DateTimeOriginal` has no timezone, so attach the LOCAL timezone

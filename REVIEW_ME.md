@@ -17,7 +17,7 @@ Max ~10 open boxes; the reviewer prunes resolved ones each review turn.
   plugin cannot register a core key and must not rename ahead of the registration.
   <!-- id:f416 -->
 
-- [ ] **id:2e8ccb -- the replacement token is SIX hex digits, not this repo's four.**
+- [x] **id:2e8ccb -- the replacement token is SIX hex digits, not this repo's four.**
   The inbound routed:2a77 says "mint a fresh token at your repo's width", and every
   other id here (6913, 8810, f416, 390f, 5e83) is four-wide. I minted `id:9ed738`
   from the shared allocator (`meeting/append.sh new-ids 1`) anyway, which now hands
@@ -30,6 +30,8 @@ Max ~10 open boxes; the reviewer prunes resolved ones each review turn.
   four-wide token, that is a one-line change to the ROADMAP item plus the three spec
   tests, and the new token must then be checked against the whole fleet by hand.
   <!-- id:2e8ccb -->
+
+  RESOLVED by the ratified source, not by reviewer judgment: dotclaude-skills docs/meeting-notes/2026-10-08-1515-decision-brief-backlog.md D27 states verbatim "Re-mints use the 6-hex width", so 6-wide id:9ed738 is what the owner already ratified. The inbox line routed:2a77 paraphrased it as "mint a fresh token at your repo width" -- that restatement DRIFTED from the decision it cited; the decision wins. No change to the token or the spec (review 2026-12-05).
 
 - [ ] **id:2e8ccb -- the RED spec bans live old-token references by requiring the word
   "formerly", not by allowlisting files.** Any line anywhere in the tracked
@@ -45,6 +47,6 @@ Max ~10 open boxes; the reviewer prunes resolved ones each review turn.
   on any future prose in this repo that discusses the old token, and the alternative is
   to delete the spec at close and keep no guard at all. <!-- id:2e8ccb -->
 
-- [ ] id:5e83 -- ROADMAP is DRAINED (0 open items) as of 2026-10-24, and the ONLY remaining open ledger item in this repo is id:5e83, which is `[INPUT - access]`: moving 26 legacy checkpoint tags from `refs/tags` to `refs/relay/ckpt` is all remote-ref mutation and only the owner can perform it. No executor work is left, so the relay will keep routing this repo to HANDOFF (author new work) or idle. **Your call**: either run id:5e83 yourself (detail: `docs/ledger-notes/5e83.md`), or decide zkm-scan is feature-complete for now and let it idle. New relay-doctor finding this window, surfaced per review.md 4b; it is a consequence of the drain, not a defect. **Update 2026-12-05 (handoff):** the "0 open items / no executor work left" premise no longer holds -- id:2e8ccb is now open, [ROUTINE] and specced, so the repo has one dispatchable unit. The id:5e83 question itself is unchanged and still only yours to answer. <!-- id:5e83 -->
+- [ ] id:5e83 -- ROADMAP is DRAINED (0 open items) as of 2026-10-24, and the ONLY remaining open ledger item in this repo is id:5e83, which is `[INPUT - access]`: moving 26 legacy checkpoint tags from `refs/tags` to `refs/relay/ckpt` is all remote-ref mutation and only the owner can perform it. No executor work is left, so the relay will keep routing this repo to HANDOFF (author new work) or idle. **Your call**: either run id:5e83 yourself (detail: `docs/ledger-notes/5e83.md`), or decide zkm-scan is feature-complete for now and let it idle. New relay-doctor finding this window, surfaced per review.md 4b; it is a consequence of the drain, not a defect. **Update 2026-12-05 (handoff):** the "0 open items / no executor work left" premise no longer holds -- id:2e8ccb is now open, [ROUTINE] and specced, so the repo has one dispatchable unit. The id:5e83 question itself is unchanged and still only yours to answer. **Update 2026-12-05 (review):** id:2e8ccb is now CLOSED and verified green, so the ROADMAP is DRAINED again (0 open items) and id:5e83 is once more the only open ledger item in this repo. The question itself is unchanged and still only yours. <!-- id:5e83 -->
 
 - [ ] **59 persisting relay-doctor findings present (not re-boxed); revisit when convenient** -- updated 2026-12-05; ids: id:ddb9, id:2d17, id:5e83, id:053871, id:93d453, id:9ff5, id:129a, id:ffdd44, id:ba95, id:d4b2, id:4484, id:6e8093, id:cfe7e1, id:678e, id:2c88, id:04d6; 47 without an id; see them in full: `~/.claude/skills/relay/scripts/relay-doctor.sh "$(pwd)"` (review.md 4b, owner-ratified 2026-10-08, decision 33) <!-- relay-doctor-persisting -->
