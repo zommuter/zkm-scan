@@ -197,9 +197,9 @@ def test_5d7d_ocr_confidence_in_frontmatter(store, src):  # roadmap:5d7d
     assert post.metadata["scan_ocr_confidence"] == 80.0  # (90+80+70)/3  id:874c rename
 
 
-# ═══ id:f7d3 — HEIC/HEIF support via optional pillow-heif ═════════════════════
+# ═══ id:9ed738 — HEIC/HEIF support via optional pillow-heif ═════════════════════
 
-def test_f7d3_heic_without_pillow_heif_logs_notice(store, src, monkeypatch):  # roadmap:f7d3
+def test_9ed738_heic_without_pillow_heif_logs_notice(store, src, monkeypatch):  # roadmap:9ed738
     """pillow-heif unavailable → .heic candidates logged, not silently invisible."""
     monkeypatch.setitem(sys.modules, "pillow_heif", None)  # forces ImportError
     (src / "photo.heic").write_bytes(b"\x00\x00\x00\x18ftypheic fake")
@@ -211,7 +211,7 @@ def test_f7d3_heic_without_pillow_heif_logs_notice(store, src, monkeypatch):  # 
     assert entries[0]["path"].endswith("photo.heic")
 
 
-def test_f7d3_heic_processed_when_supported(store, src):  # roadmap:f7d3
+def test_9ed738_heic_processed_when_supported(store, src):  # roadmap:9ed738
     """With pillow-heif installed, .heic files are OCR'd like any image."""
     pillow_heif = pytest.importorskip("pillow_heif")
     pillow_heif.register_heif_opener()

@@ -220,3 +220,9 @@ review zkm-scan: id:1686 VERIFIED GREEN by implementation alone (roadmap:1686 RE
 ## 2026-12-05 21:33 -- handoff (claude-opus-5, fable-standin, relay-loop)
 
 handoff C1-C4: contract pointer v26 to v29, id:2e8ccb lane-triaged [ROUTINE] and specced with 3 verified-red tests (satisfiability proved in scratch), 2 REVIEW_ME boxes; no [HARD] item exists so C5 is inapplicable [id:2e8ccb]
+
+## 2026-12-05 -- executor (sonnet)
+
+Worked id:2e8ccb -- re-minted the HEIC/HEIF token as id:9ed738 in ROADMAP.md, ROADMAP.archive.md, tests/test_roadmap.py and convert.py; full suite 40 passed, 1 skipped (heic importorskip).
+Friction: none.
+refactor: none needed -- pure token rename.

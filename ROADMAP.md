@@ -70,7 +70,7 @@ PYTHONPATH="$PWD/src:$PWD/tests" \
 - id:8810 — below-threshold skip ledger (no re-OCR on unchanged threshold)
 - id:c199 — configurable DPI for PDF rasterization (default 300)
 - id:5d7d — OCR confidence in frontmatter (observe-only)
-- id:f7d3 — HEIC/HEIF support via optional pillow-heif extra
+- id:9ed738 — HEIC/HEIF support via optional pillow-heif extra
 - id:aae8 — tz-aware EXIF dates + pages field for PDF-sourced docs
 - id:5c02 — graceful ValueError for missing tesseract language packs
 - id:874c — namespace OCR confidence key `ocr_confidence` → `scan_ocr_confidence`

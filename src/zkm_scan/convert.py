@@ -165,7 +165,7 @@ def convert(store_path: Path, config: dict, *, progress=None) -> list[Path]:
             if progress:
                 progress(i, total2, src_file.name)  # may raise PluginInterrupt
 
-            # id:f7d3 — HEIC/HEIF: skip with log if pillow-heif unavailable
+            # id:9ed738 — HEIC/HEIF: skip with log if pillow-heif unavailable
             if src_file.suffix.lower() in _HEIC_EXTS:
                 if not _ensure_heif():
                     _write_skip_log(store_path, {

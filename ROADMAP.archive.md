@@ -71,7 +71,7 @@
   - **Context**: REVIEW_ME.md (definition of the mean). Watch cost: do not run
     tesseract twice per image — either derive text from `image_to_data` output
     or accept one extra pass and say so in the commit message.
-- [x] HEIC/HEIF input support via optional pillow-heif [ROUTINE] <!-- id:f7d3 -->
+- [x] HEIC/HEIF input support via optional pillow-heif [ROUTINE] <!-- id:9ed738 -->
   - **Acceptance**: `.heic`/`.heif` join the scannable extensions. Support is
     probed by a LAZY `import pillow_heif` at convert() time (not module import —
     the dep is optional and must not break plain installs):
@@ -80,10 +80,10 @@
     `.zkm-state/zkm-scan-skipped.jsonl` with `reason: "heic-unsupported"`
     instead of being silently invisible. `pillow-heif` goes into a new
     `[project.optional-dependencies] heic` extra, NOT core dependencies.
-  - **Tests**: `tests/test_roadmap.py::test_f7d3_heic_without_pillow_heif_logs_notice`
-    (RED), `::test_f7d3_heic_processed_when_supported` (importorskip-guarded)
-    (`# roadmap:f7d3`)
-  - **Done-check**: `uv run pytest tests/test_roadmap.py -k f7d3`
+  - **Tests**: `tests/test_roadmap.py::test_9ed738_heic_without_pillow_heif_logs_notice`
+    (RED), `::test_9ed738_heic_processed_when_supported` (importorskip-guarded)
+    (`# roadmap:9ed738`)
+  - **Done-check**: `uv run pytest tests/test_roadmap.py -k 9ed738`
   - **Context**: extension sets `_IMAGE_EXTS`/`_SCAN_EXTS`; ledger helper from
     6913/8810.
 - [x] Frontmatter conformance: tz-aware EXIF dates + pages for PDFs [ROUTINE] <!-- id:aae8 -->
