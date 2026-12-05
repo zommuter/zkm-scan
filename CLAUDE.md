@@ -134,7 +134,9 @@ every `pyproject.toml` version change is tagged `vX.Y.Z` in the same commit.
 Keep `PLUGIN_VERSION` in `src/zkm_scan/convert.py` and `version:` in BOTH
 plugin.yaml copies equal to the pyproject version.
 
-## Relay contract <!-- relay-executor contract v26 -->
+## Relay contract <!-- relay-executor contract v29 -->
 
-This repo is managed by a reviewer/executor relay. Load `/relay executor` before
-working on any item, then follow its rules exactly.
+This repo is managed by a reviewer/executor relay. Read
+`~/.claude/skills/relay/references/executor-contract.md` (in the dotclaude-skills
+checkout: `relay/references/executor-contract.md`) before working on any item, then follow
+its rules exactly. Do not invoke the relay skill: it injects the orchestrator, not the contract.
