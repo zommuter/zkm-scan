@@ -420,3 +420,176 @@ def test_02bd_scan_routing_agrees_with_shared_pdftext(tmp_path):  # roadmap:02bd
         f"oracle_stripped={oracle_probe.total_chars}, threshold={threshold}) — "
         "adopt zkm.pdftext to close the drift."
     )
+
+
+# == id:2e8ccb -- re-mint the colliding item token (inbound routed:2a77) =======
+#
+# These three tests are the executable spec for ROADMAP.md's id:2e8ccb, one per
+# acceptance clause group. They inspect the repository's own text, not the
+# plugin's behaviour, because the item IS a repo-hygiene rename.
+#
+# The old token is assembled from fragments at import time on purpose: a spec
+# that asserts a literal occurs nowhere must not itself be an occurrence, and
+# building it at runtime is cheaper and more honest than exempting this file
+# (an exemption keyed on a path is exactly what id:856b warns against).
+
+_OLD_TOKEN = "f7" + "d3"
+_NEW_TOKEN = "9ed738"
+_ITEM = "2e8ccb"
+
+_REPO_ROOT = Path(__file__).resolve().parent.parent
+
+# Scanned file types: everywhere a token can act as an identifier.
+_SCANNED_SUFFIXES = {".md", ".py", ".yaml", ".yml", ".feature"}
+
+# The only exemptions, both stable across the archive boundary:
+#   - append-only records of what past sessions did; rewriting one falsifies it,
+#     and the inbound routed:2a77 forbids it outright;
+#   - this item's own per-id detail note, exempt by its id-keyed basename.
+_APPEND_ONLY = {"RELAY_LOG.md", "CHANGELOG.md"}
+_DETAIL_NOTE = f"docs/ledger-notes/{_ITEM}.md"
+
+
+def _tracked_text_files() -> list[str]:
+    """Repo-relative paths of tracked files whose text can carry a token."""
+    import subprocess
+
+    out = subprocess.run(
+        ["git", "ls-files", "-z"],
+        cwd=_REPO_ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout
+    paths = [p for p in out.split("\0") if p]
+    assert paths, "git ls-files returned nothing; the scan would pass vacuously"
+    return [p for p in paths if Path(p).suffix in _SCANNED_SUFFIXES]
+
+
+def _read(rel: str) -> str:
+    return (_REPO_ROOT / rel).read_text(encoding="utf-8")
+
+
+def _ledger_block(text: str, token: str) -> list[str]:
+    """Lines of the ledger item owning `<!-- id:token -->`.
+
+    The owning line plus the indented continuation lines under it, stopping at
+    the next top-level item or a blank line. Keyed on the id, never on the
+    file, so it keeps working after `archive-closed.sh` moves the item.
+    """
+    lines = text.splitlines()
+    marker = f"<!-- id:{token} -->"
+    starts = [i for i, line in enumerate(lines) if marker in line]
+    assert len(starts) == 1, f"expected exactly one {marker} block, found {len(starts)}"
+    i = starts[0]
+    block = [lines[i]]
+    for line in lines[i + 1 :]:
+        if not line.strip() or not line[:1].isspace():
+            break
+        block.append(line)
+    return block
+
+
+def test_2e8ccb_old_token_remints_to_new_token():  # roadmap:2e8ccb
+    """Clauses 1-4: the new token appears in each place the old one identified.
+
+    Asserted per location so a partial rename fails on the location it missed,
+    and so deleting an occurrence (instead of renaming it) cannot pass.
+    """
+    import re
+
+    # Clause 1 -- ROADMAP.md's Done line for the HEIC/HEIF item.
+    roadmap = _read("ROADMAP.md")
+    done_lines = [
+        line
+        for line in roadmap.splitlines()
+        if re.match(rf"-\s+id:{_NEW_TOKEN}\b", line) and "HEIC" in line
+    ]
+    assert done_lines, (
+        f"ROADMAP.md has no `- id:{_NEW_TOKEN}` HEIC/HEIF line in "
+        "## Done (relay-verified)"
+    )
+
+    # Clause 2 -- the archived item line and its Tests / Done-check sub-bullets.
+    block = _ledger_block(_read("ROADMAP.archive.md"), _NEW_TOKEN)
+    assert re.match(r"-\s+\[x\]", block[0].strip()), (
+        f"the id:{_NEW_TOKEN} item in ROADMAP.archive.md must stay a closed "
+        f"`- [x]` item; got: {block[0]!r}"
+    )
+    assert "HEIC" in block[0], f"wrong archived item renamed: {block[0]!r}"
+    body = "\n".join(block)
+    assert f"test_{_NEW_TOKEN}_heic_without_pillow_heif_logs_notice" in body, (
+        "the archived item's **Tests** sub-bullet still names the old test"
+    )
+    assert f"-k {_NEW_TOKEN}" in body, (
+        "the archived item's **Done-check** `-k` selector still selects the old token"
+    )
+
+    # Clause 3 -- the spec file's banner, both def names, both roadmap comments.
+    spec = _read("tests/test_roadmap.py")
+    assert f"id:{_NEW_TOKEN}" in spec, "the HEIC/HEIF section banner was not renamed"
+    for name in (
+        f"test_{_NEW_TOKEN}_heic_without_pillow_heif_logs_notice",
+        f"test_{_NEW_TOKEN}_heic_processed_when_supported",
+    ):
+        assert re.search(rf"^def {re.escape(name)}\(", spec, re.MULTILINE), (
+            f"tests/test_roadmap.py defines no {name}"
+        )
+    roadmap_comments = re.findall(rf"#\s*roadmap:{_NEW_TOKEN}\b", spec)
+    assert len(roadmap_comments) == 2, (
+        f"both HEIC/HEIF tests must carry a `# roadmap:{_NEW_TOKEN}` comment "
+        f"(found {len(roadmap_comments)})"
+    )
+
+    # Clause 4 -- the pillow-heif fallback comment in the implementation.
+    impl = _read("src/zkm_scan/convert.py")
+    id_comments = [
+        line for line in impl.splitlines() if re.search(rf"#\s*id:{_NEW_TOKEN}\b", line)
+    ]
+    assert id_comments, (
+        f"src/zkm_scan/convert.py carries no `# id:{_NEW_TOKEN}` comment on the "
+        "pillow-heif fallback branch"
+    )
+
+
+def test_2e8ccb_surviving_old_token_mentions_are_provenance():  # roadmap:2e8ccb
+    """Clause 5: any old-token line left in the tree says so as provenance.
+
+    Stated as a property of the LINE (it must also say "formerly") rather than
+    as a list of allowed files, so it survives the item moving from ROADMAP.md
+    into ROADMAP.archive.md (id:856b). Only the append-only logs and this
+    item's own detail note are exempt, and neither relocates.
+    """
+    offenders: list[str] = []
+    scanned = 0
+    for rel in _tracked_text_files():
+        if rel in _APPEND_ONLY or rel == _DETAIL_NOTE:
+            continue
+        scanned += 1
+        for lineno, line in enumerate(_read(rel).splitlines(), start=1):
+            if _OLD_TOKEN in line and "formerly" not in line.lower():
+                offenders.append(f"{rel}:{lineno}: {line.strip()}")
+    assert scanned > 5, f"only {scanned} files scanned; the check is vacuous"
+    assert not offenders, (
+        "live (non-provenance) references to the re-minted token remain; rename "
+        "each to the new token, or reword it as explicit `formerly` provenance:\n"
+        + "\n".join(offenders)
+    )
+
+
+def test_2e8ccb_renamed_heic_tests_are_collected():  # roadmap:2e8ccb
+    """Clause 6: the renamed HEIC/HEIF tests exist and the old names are gone.
+
+    Whole-word `def` matches on the spec file, not loose substring greps, and
+    the absence half is asserted on definitions only so a `formerly`-worded
+    comment elsewhere in the file cannot fail it.
+    """
+    import re
+
+    spec = _read("tests/test_roadmap.py")
+    stale = re.findall(rf"^def (test_{_OLD_TOKEN}_\w+)\(", spec, re.MULTILINE)
+    assert not stale, f"test functions still named after the old token: {stale}"
+    new = re.findall(rf"^def (test_{_NEW_TOKEN}_\w+)\(", spec, re.MULTILINE)
+    assert len(new) == 2, (
+        f"expected the two HEIC/HEIF tests renamed to test_{_NEW_TOKEN}_*, found {new}"
+    )
