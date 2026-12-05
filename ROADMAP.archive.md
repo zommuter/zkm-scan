@@ -161,3 +161,50 @@
   - **Context**: `_emit_md` in `src/zkm_scan/convert.py`; mirrors the closed id:874c (`ocr_confidence`); the core rule is the `CORE_OWNED_SCALARS` / `<plugin>_` branch at the end of `validate_frontmatter` in `zkm/src/zkm/conformance.py` (id:e2c4), and ARCHITECTURE.md §Frontmatter key registry posture records which branch applies to which key.
   - **The 2026-07-11 decision-gate is DISCHARGED (handoff C2, 2026-10-23)**. The gate note read: *"Done-check needs `original` core-registered in zkm core (id:df3e, folded into f421, not yet landed in another repo) — needs reviewer decision on how to re-scope id:1686's Done-check or wait for f421."* Measured here: `validate_frontmatter` returns exactly TWO findings on a JPEG-sourced md, `ocr_chars` and `original`. Only the first is this repo's to fix; `original` is a cross-plugin key awaiting core registration in zkm-calendar's `[INPUT - meeting]` id:f421 and no zkm-scan commit can clear it. The old done-check (`findings == []`) was therefore unsatisfiable in-repo — a scoping defect, not a design question, so re-scoping it is a reviewer re-scope and NOT a re-decision of the rename the owner already made. `test_aae8_...` now asserts the `original` warn is the ONLY residue, which fails in BOTH directions: red if zkm-scan regresses, and red once core registers `original` (at which point tighten it back to `== []`). The item needs no meeting and is executor-ready.
   - **The 2026-10-23 handback gate is DISCHARGED and the lane restored to `[ROUTINE]` (review 2026-10-24)**. The handback was correct about the facts and wrong about the route: `test_1686_namespaced_key_tracks_the_real_length` really was unsatisfiable, but because its own FIXTURE ended in a space while `_ocr_image` returns `image_to_string(...).strip()` -- 739 vs 740. That is a spec-authoring defect the reviewer fixes (review.md 5, re-scope), not an owner decision, so `route:decision-gate` was the wrong classification and no /meeting is needed. The fixture is now `" ".join(["Line of OCR output."] * 37)` (739 chars, no trailing whitespace); the assertion logic is UNCHANGED. Positive control run by the reviewer: with the single `_emit_md` key rename applied and nothing else, all five `roadmap:1686` tests AND `test_aae8_...` go green and the only residual failure is `tests/test_convert.py::test_convert_creates_md_with_correct_frontmatter`, the consumer this item's Acceptance already names. The rename was then reverted; the item is open, executor-ready and one session's work.
+
+- [x] [ROUTINE] **Re-mint the colliding item token (formerly `f7d3`) as `id:9ed738`** <!-- id:2e8ccb -->
+  - **Why**: dotclaude-skills minted the same 4-hex token for a different item and
+    keeps it (33 references there vs 16 here), per its ratified D27-D29. Background,
+    the full occurrence inventory and the append-only carve-out:
+    `docs/ledger-notes/2e8ccb.md`. The replacement token `9ed738` is already minted
+    by the shared allocator -- do NOT mint another one, and do NOT trim it to four
+    hex digits.
+  - **Acceptance**, clause by clause:
+    1. `ROADMAP.md`'s `## Done (relay-verified)` line for the HEIC/HEIF item names
+       `id:9ed738`.
+    2. `ROADMAP.archive.md`'s archived HEIC/HEIF item names `id:9ed738` on its
+       `- [x]` line, and so do its indented **Tests** and **Done-check** sub-bullets
+       (the done-check's `-k` selector included).
+    3. `tests/test_roadmap.py` names `9ed738` in the HEIC/HEIF section banner, in both
+       test function names (`test_9ed738_heic_without_pillow_heif_logs_notice`,
+       `test_9ed738_heic_processed_when_supported`), and in both trailing
+       `# roadmap:` comments.
+    4. `src/zkm_scan/convert.py`'s `# id:` comment on the pillow-heif fallback branch
+       names `9ed738`.
+    5. Every occurrence of the old token that still exists anywhere in the tracked
+       `*.md` / `*.py` / `*.yaml` / `*.yml` / `*.feature` set is **provenance**: its
+       line also contains the word `formerly`. Exempt: the append-only `RELAY_LOG.md`
+       and `CHANGELOG.md` (rewriting a past session's record would falsify it -- the
+       inbound forbids it), and the detail note `docs/ledger-notes/2e8ccb.md`, exempt
+       by its id-keyed basename rather than by path (id:856b: a path-keyed exemption
+       stops applying when `archive-closed.sh` moves the closed item into
+       `ROADMAP.archive.md`).
+    6. The suite stays green: the two renamed tests still run (one of them
+       `importorskip`-guarded on the optional `heic` extra, a by-design skip), and no
+       test id containing the old token is collected any more.
+  - **Tests**: `tests/test_roadmap.py::test_2e8ccb_old_token_remints_to_new_token`,
+    `::test_2e8ccb_surviving_old_token_mentions_are_provenance`,
+    `::test_2e8ccb_renamed_heic_tests_are_collected` (all three `# roadmap:2e8ccb`;
+    RED as authored -- verified red 2026-12-05). The spec builds the old token from
+    fragments at runtime so the spec file itself never carries the literal and needs
+    no exemption of its own.
+  - **Done-check**:
+    ```sh
+    PYTHONPATH="$PWD/src:$PWD/tests" \
+      ~/src/zkm/plugins/zkm-scan/.venv/bin/python -m pytest -q -p no:cacheprovider \
+      -k "2e8ccb or 9ed738"
+    ```
+    then the full suite with no `-k`.
+  - **Do NOT**: touch `RELAY_LOG.md`, `CHANGELOG.md`, or git history; delete the
+    archived item or the source comment to satisfy clause 5 (clauses 1-4 name each
+    place the new token must appear, so deletion fails them).
