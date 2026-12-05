@@ -216,3 +216,7 @@ multi-match refusal, so the budget verdict is `unknown` for this unit.
 ## 2026-10-24 17:46 -- reviewer (claude-opus-5, fable-standin, relay-loop)
 
 review zkm-scan: id:1686 VERIFIED GREEN by implementation alone (roadmap:1686 RED spec byte-identical across the window; skip-log key preserved at convert.py:254), gaming-scan clean, no over-reach; pytest tier 37p/1s, bdd tier wholly @manual (no runner), ruff absent from venv; ROADMAP DRAINED routine_open=0, TODO summary id:390f refreshed, 1 new REVIEW_ME box (id:5e83 owner-only) [id:1686,390f,5e83] [id:1686,390f,5e83]
+
+## 2026-12-05 21:33 -- handoff (claude-opus-5, fable-standin, relay-loop)
+
+handoff C1-C4: contract pointer v26 to v29, id:2e8ccb lane-triaged [ROUTINE] and specced with 3 verified-red tests (satisfiability proved in scratch), 2 REVIEW_ME boxes; no [HARD] item exists so C5 is inapplicable [id:2e8ccb]
